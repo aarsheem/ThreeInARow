@@ -95,7 +95,7 @@ public class RowGameLogicTest {
         RowGameModel model = new RowGameModel();
         RowGameController controller = new RowGameController(model, new RowGameRulesTicTacToe());
 
-        controller.move(model, 0, 1); // X
+        controller.move(model, 0, 2); // X
         controller.move(model, 0, 0); // O
         controller.move(model, 1, 1); // X
         controller.move(model, 1, 0); // O
