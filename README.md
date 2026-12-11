@@ -25,15 +25,23 @@ Run the unit tests:
 mvn test
 ```
 
-The JaCoCo coverage report is generated at `target/site/jacoco/index.html` when the tests run.
+The JaCoCo coverage reports (HTML and XML for SonarCloud) are generated at `target/site/jacoco/index.html` and `target/site/jacoco/jacoco.xml` when the tests run, and uploaded as a downloadable artifact in GitHub Actions.
 
-Run the full verification, including tests, Checkstyle, and the JaCoCo coverage check:
+Run the full verification (including the pre-packaging Quality Gate and packaging):
 
 ```bash
 mvn verify
 ```
 
-The verification requires at least 70% line coverage. Checkstyle uses the rules in `checkstyle.xml`; violations fail the verification build.
+### Quality Gate
+
+Before `mvn package` (or `mvn verify`) builds any JAR or Docker artifact, the `prepare-package` phase enforces the following Quality Gate criteria and blocks packaging if any check fails:
+
+- **Unit tests (`surefire:test`)**: all JUnit 5 tests must pass.
+- **Line coverage (`jacoco:check`)**: at least **70%** line coverage (`BUNDLE`).
+- **Checkstyle (`checkstyle:check`)**: 0 violations against `checkstyle.xml`.
+- **PMD & CPD (`pmd:check`, `pmd:cpd-check`)**: 0 PMD violations and 0 copy-paste duplications.
+- **SpotBugs (`spotbugs:check`)**: 0 unexcluded bugs (`effort=Max`, `threshold=Low`, with justified exclusions in `spotbugs-exclude.xml`).
 
 ### Maven Site & Analysis Reports
 

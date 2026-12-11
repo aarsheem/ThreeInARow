@@ -27,4 +27,30 @@
         <Class name="view.RowGameStatusView"/>
         <Bug pattern="PA_PUBLIC_MUTABLE_OBJECT_ATTRIBUTE"/>
     </Match>
+        xmlns="https://github.com/spotbugs/filter/3.0.0"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+    <!--
+      Intentional MVC parent back-reference: RowBlockModel holds a reference to its owning
+      RowGameModel, verified by object identity (assertSame) in RowGameLogicTest.
+    -->
+    <Match>
+        <Class name="model.RowBlockModel"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+      Public fields accessed directly by the existing TestExample test suite;
+      changing their visibility would break test compatibility.
+    -->
+    <Match>
+        <Class name="model.RowGameModel"/>
+        <Field name="movesLeft"/>
+        <Bug pattern="PA_PUBLIC_PRIMITIVE_ATTRIBUTE"/>
+    </Match>
+    <Match>
+        <Class name="view.RowGameStatusView"/>
+        <Field name="playerturn"/>
+        <Bug pattern="PA_PUBLIC_MUTABLE_OBJECT_ATTRIBUTE"/>
+    </Match>
 </FindBugsFilter>
