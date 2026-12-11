@@ -1,0 +1,113 @@
+name: Static Code Analysis
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: static-analysis-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Run the existing Maven CI as the first job in this workflow.
+  maven:
+    name: Maven CI
+    uses: ./.github/workflows/maven.yml
+    permissions:
+      contents: write
+
+  static-analysis:
+    name: SpotBugs, PMD and Checkstyle
+    needs: maven
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      # Maven CI has already compiled, packaged and tested the project.
+      # Compile again in this job to provide class files to the analyzers;
+      # tests are deliberately not run a second time.
+      - name: Compile project
+        id: compile
+        run: mvn --batch-mode --no-transfer-progress compile
+
+      # Keep analyzers independent so all available reports are uploaded.
+      - name: Run SpotBugs
+        id: spotbugs
+        # A SpotBugs violation must not prevent PMD or Checkstyle from running.
+        if: ${{ always() && steps.compile.outcome == 'success' }}
+        continue-on-error: true
+        run: mvn --batch-mode --no-transfer-progress spotbugs:spotbugs spotbugs:check
+
+      - name: Run PMD
+        id: pmd
+        # Run even if a previous analyzer failed.
+        if: ${{ always() && steps.compile.outcome == 'success' }}
+        continue-on-error: true
+        run: mvn --batch-mode --no-transfer-progress pmd:pmd pmd:check
+
+      - name: Run Checkstyle
+        id: checkstyle
+        # Run even if SpotBugs or PMD failed.
+        if: ${{ always() && steps.compile.outcome == 'success' }}
+        continue-on-error: true
+        run: mvn --batch-mode --no-transfer-progress checkstyle:checkstyle checkstyle:check
+
+      - name: Upload static analysis reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            target/spotbugs.xml
+            target/spotbugsXml.xml
+            target/site/spotbugs.html
+            target/pmd.xml
+            target/site/pmd.html
+            target/checkstyle-result.xml
+            target/site/checkstyle.html
+
+      - name: Enforce quality gates
+        if: ${{ always() }}
+        env:
+          COMPILE_OUTCOME: ${{ steps.compile.outcome }}
+          SPOTBUGS_OUTCOME: ${{ steps.spotbugs.outcome }}
+          PMD_OUTCOME: ${{ steps.pmd.outcome }}
+          CHECKSTYLE_OUTCOME: ${{ steps.checkstyle.outcome }}
+        run: |
+          failed=0
+
+          for result in \
+            "Compilation:${COMPILE_OUTCOME}" \
+            "SpotBugs:${SPOTBUGS_OUTCOME}" \
+            "PMD:${PMD_OUTCOME}" \
+            "Checkstyle:${CHECKSTYLE_OUTCOME}"; do
+            name="${result%%:*}"
+            outcome="${result#*:}"
+            if [ "$outcome" != "success" ]; then
+              echo "::error::${name} did not pass (outcome: ${outcome})."
+              failed=1
+            else
+              echo "${name}: passed"
+            fi
+          done
+
+          exit "$failed"
+
+
