@@ -48,18 +48,21 @@ jobs:
       # Keep analyzers independent so all available reports are uploaded.
       - name: Run SpotBugs
         id: spotbugs
+        # A SpotBugs violation must not prevent PMD or Checkstyle from running.
         if: ${{ always() && steps.compile.outcome == 'success' }}
         continue-on-error: true
         run: mvn --batch-mode --no-transfer-progress spotbugs:spotbugs spotbugs:check
 
       - name: Run PMD
         id: pmd
+        # Run even if a previous analyzer failed.
         if: ${{ always() && steps.compile.outcome == 'success' }}
         continue-on-error: true
         run: mvn --batch-mode --no-transfer-progress pmd:pmd pmd:check
 
       - name: Run Checkstyle
         id: checkstyle
+        # Run even if SpotBugs or PMD failed.
         if: ${{ always() && steps.compile.outcome == 'success' }}
         continue-on-error: true
         run: mvn --batch-mode --no-transfer-progress checkstyle:checkstyle checkstyle:check
@@ -107,4 +110,4 @@ jobs:
 
           exit "$failed"
 
-  
+
