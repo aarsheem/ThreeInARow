@@ -25,7 +25,7 @@ Run the unit tests:
 mvn test
 ```
 
-The JaCoCo coverage report is generated at `target/site/jacoco/index.html` when the tests run.
+The JaCoCo coverage reports (HTML and XML for SonarCloud) are generated at `target/site/jacoco/index.html` and `target/site/jacoco/jacoco.xml` when the tests run, and uploaded as a downloadable artifact in GitHub Actions.
 
 Run the full verification (including the pre-packaging Quality Gate and packaging):
 
