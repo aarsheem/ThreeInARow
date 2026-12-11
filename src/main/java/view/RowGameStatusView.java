@@ -1,3 +1,6 @@
+
+
+
 package view;
 
 import java.awt.Color;
@@ -17,7 +20,7 @@ public class RowGameStatusView {
     /**
      * Text area displaying turn and outcome messages.
      */
-    public JTextArea playerturn = new JTextArea(); //can be private
+    private final JTextArea playerturn = new JTextArea();
     /**
      * Panel containing the status text area.
      */
@@ -64,4 +67,16 @@ public class RowGameStatusView {
     public void updateResult(String result) {
         playerturn.setText(result);
     }
+
+    /**
+     * Returns the text currently displayed in the status view.
+     *
+     * @return The current status message.
+     */
+    public String getPlayerTurnText() {
+        return playerturn.getText();
+    }
+
+
 }
+

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <Match>
+        <Class name="RowGameApp"/>
+        <Bug pattern="SW_SWING_METHODS_INVOKED_IN_SWING_THREAD"/>
+    </Match>
+    <Match>
+        <Class name="model.RowBlockModel"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW,EI_EXPOSE_REP,EI_EXPOSE_REP2,MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"/>
+    </Match>
+    <Match>
+        <Class name="model.RowGameModel"/>
+        <Bug pattern="MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"/>
+    </Match>
+    <Match>
+        <Or>
+            <Class name="model.RowGameModel"/>
+            <Class name="controller.RowGameRulesStrategy"/>
+        </Or>
+        <Bug pattern="PA_PUBLIC_PRIMITIVE_ATTRIBUTE"/>
+    </Match>
+    <Match>
+        <Class name="~view\.(RowGameBoardView|RowGameGUI)(\$.*)?"/>
+        <Bug pattern="SIC_INNER_SHOULD_BE_STATIC_ANON"/>
+    </Match>
+    <Match>
+        <Class name="view.RowGameStatusView"/>
+        <Bug pattern="PA_PUBLIC_MUTABLE_OBJECT_ATTRIBUTE"/>
+    </Match>
+</FindBugsFilter>

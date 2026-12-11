@@ -28,7 +28,7 @@ public abstract class RowGameRulesStrategy {
         int col = pos[1];
         int rowDir = dir[0];
         int colDir = dir[1];
-        String match = gameModel.blocksData[row][col].getContents();
+        String match = gameModel.getBlockContents(row,col);
         if (match.equals("")) {
             return false;
         }
@@ -51,7 +51,7 @@ public abstract class RowGameRulesStrategy {
      * @return {@code true} if a winning line exists; {@code false} otherwise.
      */
     public boolean isWin(RowGameModel gameModel) {
-        if (gameModel.movesLeft > 4) {
+        if (gameModel.getMovesLeft() > 4) {
             return false;
         }
         final int[] hor = {0, 1};
@@ -89,6 +89,7 @@ public abstract class RowGameRulesStrategy {
      * @return {@code true} if no moves remain; {@code false} otherwise.
      */
     public boolean isTie(RowGameModel gameModel) {
-        return gameModel.movesLeft == 0;
+        return gameModel.getMovesLeft() == 0;
     }
 }
+

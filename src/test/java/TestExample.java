@@ -119,7 +119,7 @@ public class TestExample {
     @Tag("tic-tac-toe")
     @DisplayName("La vista inicial muestra el turno y un tablero vacio")
     public void testView() {
-        assertEquals("Player 1 to play 'X'", gTicTacToe.gameStatusView.playerturn.getText());
+        assertEquals("Player 1 to play 'X'", gTicTacToe.gameStatusView.getPlayerTurnText());
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 assertEquals("", gTicTacToe.gameBoardView.blocks[i][j].getText());
