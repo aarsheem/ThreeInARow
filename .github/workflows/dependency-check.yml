@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [ "master" ]
   schedule:
-    - cron: '0 6 * * 1' # Ejecución semanal los lunes a las 06:00 UTC
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,9 @@ jobs:
             -Dformats=HTML,XML \
             -DfailBuildOnCVSS=11 \
             -DossIndexAnalyzerEnabled=false \
+            -DnvdMaxRetryCount=15 \
+            -DnvdApiDelay=1000 \
+            -DnvdValidForHours=24 \
             ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
 
       - name: Upload OWASP Dependency Check Report
