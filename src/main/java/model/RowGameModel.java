@@ -15,7 +15,7 @@ public class RowGameModel {
     /**
      * Number of remaining moves before the board is full.
      */
-    private int movesLeft;
+    public int movesLeft;
     private Player player;
     private Result result;
 
@@ -146,24 +146,6 @@ public class RowGameModel {
     }
 
     /**
-     * Returns the number of moves remaining on the board.
-     *
-     * @return The number of remaining moves.
-     */
-    public int getMovesLeft() {
-        return movesLeft;
-    }
-
-    /**
-     * Decreases the remaining move count after a valid move.
-     */
-    public void decrementMovesLeft() {
-        if (movesLeft > 0) {
-            movesLeft--;
-        }
-    }
-
-    /**
      * Returns the player whose turn it currently is.
      *
      * @return The active {@link Player}.
@@ -194,16 +176,5 @@ public class RowGameModel {
         result = Result.Ongoing;
         player = Player.Player2;
         nextTurn();
-    }
-
-    /**
-     * Returns the contents of the block at the given position.
-     *
-     * @param row The row index.
-     * @param col The column index.
-     * @return The contents of the specified block.
-     */
-    public String getBlockContents(int row, int col) {
-        return blocksData[row][col].getContents();
     }
 }

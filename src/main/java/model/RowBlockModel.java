@@ -8,6 +8,11 @@ import java.beans.PropertyChangeSupport;
  */
 public final class RowBlockModel {
     /**
+     * The game that contains this block.
+     */
+    private RowGameModel game;
+
+    /**
      * The current value of the contents of this block.
      */
     private String contents;
@@ -32,10 +37,18 @@ public final class RowBlockModel {
             throw new IllegalArgumentException("The game must be non-null.");
         }
 
-        // The block does not retain the mutable game reference. The game owns
-        // the block, so keeping a back-reference would expose the whole model.
+        this.game = game;
         this.contents = "";
         this.isLegalMove = false;
+    }
+
+    /**
+     * Returns the game model that owns this block.
+     *
+     * @return The containing {@link RowGameModel}.
+     */
+    public RowGameModel getGame() {
+        return this.game;
     }
 
     /**
