@@ -7,7 +7,7 @@ FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 
 # Capa de dependencias: se reutiliza mientras no cambie el pom.xml
-COPY pom.xml checkstyle.xml ./
+COPY pom.xml checkstyle.xml spotbugs-exclude.xml ./
 RUN mvn -B -q dependency:go-offline
 
 COPY src ./src
