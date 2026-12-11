@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1 # Ejecuta uno tras otro para aprovechar la caché y evitar errores 429
       matrix:
         java: [ '17', '21' ]
 
@@ -38,7 +39,7 @@ jobs:
           queries: security-extended
 
       - name: Build project for CodeQL
-        run: mvn -B clean compile test-compile -DskipTests
+        run: mvn -B compile test-compile -DskipTests
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
