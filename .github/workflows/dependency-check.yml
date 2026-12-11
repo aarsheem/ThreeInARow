@@ -28,26 +28,18 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Cache OWASP NVD Database
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository/org/owasp/dependency-check-data
-          key: ${{ runner.os }}-owasp-nvd-${{ github.run_id }}
-          restore-keys: |
-            ${{ runner.os }}-owasp-nvd-
+      - name: Compile project
+        run: mvn -B test-compile
 
       - name: Run OWASP Dependency Check
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          mvn -B org.owasp:dependency-check-maven:12.1.0:check \
-            -Dformats=HTML,XML \
-            -DfailBuildOnCVSS=11 \
-            -DossIndexAnalyzerEnabled=false \
-            -DnvdMaxRetryCount=15 \
-            -DnvdApiDelay=1000 \
-            -DnvdValidForHours=24 \
-            ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'ThreeInARow'
+          path: '.'
+          format: 'ALL'
+          args: >
+            --failOnCVSS 11
+            --disableOssIndex
 
       - name: Upload OWASP Dependency Check Report
         if: always()
@@ -55,6 +47,6 @@ jobs:
         with:
           name: owasp-dependency-check-report
           path: |
-            target/dependency-check-report.html
-            target/dependency-check-report.xml
+            reports/dependency-check-report.html
+            reports/dependency-check-report.xml
           retention-days: 30
